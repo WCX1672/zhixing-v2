@@ -1,0 +1,78 @@
+# 容器/生产环境：Nacos 服务发现（lb:// 路由）+ Redis 共享令牌桶限流
+spring:
+  config:
+    import: optional:nacos:${spring.application.name}.yml
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        file-extension: yml
+    gateway:
+      # 容器内用服务名负载均衡，不再写死 IP；本地默认 profile 仍是 http://localhost:端口
+      routes:
+        - id: user
+          uri: lb://zx-user
+          predicates:
+            - Path=/us/**
+        - id: course
+          uri: lb://zx-course
+          predicates:
+            - Path=/cs/**
+        - id: learning
+          uri: lb://zx-learning
+          predicates:
+            - Path=/ls/**
+        - id: trade
+          uri: lb://zx-trade
+          predicates:
+            - Path=/ts/**
+        - id: coupon
+          uri: lb://zx-coupon
+          predicates:
+            - Path=/cp/**
+        - id: interaction
+          uri: lb://zx-interaction
+          predicates:
+            - Path=/it/**
+        - id: admin
+          uri: lb://zx-admin
+          predicates:
+            - Path=/ar/**
+        - id: aigc
+          uri: lb://zx-aigc
+          predicates:
+            - Path=/ais/**
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+
+zx:
+  gateway:
+    rate-limit:
+      backend: ${ZX_RATE_LIMIT_BACKEND:redis}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    redis:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.alibaba.nacos: warn

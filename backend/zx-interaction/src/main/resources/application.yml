@@ -1,0 +1,55 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: zx-interaction
+  cloud:
+    nacos:
+      # 本地默认关闭：不启动 Nacos 也能直接跑；容器内由 docker profile 打开
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+      config:
+        import-check:
+          enabled: false
+  datasource:
+    url: jdbc:h2:mem:zx_interaction;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+
+zx:
+  jwt:
+    secret: ${ZX_JWT_SECRET:dev-only-change-me-please-32bytes}
+    ttl-hours: ${ZX_JWT_TTL_HOURS:72}
+  web:
+    exclude-paths: /actuator/**,/error
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{traceId}] %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  health:
+    # 本地默认不连 Redis/MQ，健康检查不应因此变 DOWN；docker profile 再打开
+    redis:
+      enabled: false
+    rabbit:
+      enabled: false

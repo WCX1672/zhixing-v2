@@ -1,0 +1,12 @@
+[
+  {"query": "新生代垃圾回收用什么算法", "expect": "jvm-gc.md"},
+  {"query": "Full GC 频繁怎么排查", "expect": "jvm-gc.md"},
+  {"query": "volatile 能保证原子性吗", "expect": "java-concurrency.md"},
+  {"query": "线程池队列满了会触发什么", "expect": "java-concurrency.md"},
+  {"query": "死锁的四个必要条件", "expect": "java-concurrency.md"},
+  {"query": "什么是回表", "expect": "mysql-index.md"},
+  {"query": "深翻页怎么优化", "expect": "mysql-index.md"},
+  {"query": "B+ 树为什么适合做索引", "expect": "mysql-index.md"},
+  {"query": "事务自调用为什么不生效", "expect": "spring-transaction.md"},
+  {"query": "REQUIRES_NEW 和 REQUIRED 的区别", "expect": "spring-transaction.md"}
+]

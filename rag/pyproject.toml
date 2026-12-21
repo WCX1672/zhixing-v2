@@ -1,0 +1,23 @@
+[project]
+name = "zhixing-rag"
+version = "2.0.0"
+description = "知行课堂 RAG 检索服务：SQLite FTS5 + 二元切分，零外部依赖"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

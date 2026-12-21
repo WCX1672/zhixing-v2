@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhixing.edu/contracts/sse-event.schema.json",
+  "title": "ChatStreamEvent",
+  "description": "AI 中台向前端推送的单条 SSE data 载荷（唯一契约来源，三端共用）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["traceId", "seq", "event"],
+  "properties": {
+    "traceId": {
+      "type": "string",
+      "description": "贯穿前端 → Java → AI 中台 → 大模型的链路 ID"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "同一流的自增序号，从 1 开始，用于前端排序与去重"
+    },
+    "event": {
+      "type": "string",
+      "enum": ["text", "tool_result", "done", "error"],
+      "description": "事件类型"
+    },
+    "data": {
+      "type": "object",
+      "description": "事件载荷，结构由 event 决定"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event": { "const": "text" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["delta"],
+            "properties": { "delta": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "tool_result" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "result": { "description": "工具返回值，结构由工具自身定义" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "done" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["reason"],
+            "properties": {
+              "reason": { "type": "string", "enum": ["complete", "stopped"] },
+              "intent": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event": { "const": "error" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string", "enum": ["AUTH_FAILED", "AGENT_ERROR", "LLM_ERROR", "TOOL_ERROR"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    { "traceId": "3f1c9a", "seq": 1, "event": "text", "data": { "delta": "我推荐" } },
+    { "traceId": "3f1c9a", "seq": 2, "event": "tool_result", "data": { "name": "query_courses", "result": { "total": 2 } } },
+    { "traceId": "3f1c9a", "seq": 3, "event": "done", "data": { "reason": "complete", "intent": "RECOMMEND" } }
+  ]
+}

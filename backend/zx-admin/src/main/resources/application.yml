@@ -1,0 +1,46 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: zx-admin
+  cloud:
+    nacos:
+      # 本地默认关闭：不启动 Nacos 也能直接跑；容器内由 docker profile 打开
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+      config:
+        import-check:
+          enabled: false
+  jackson:
+    default-property-inclusion: non_null
+
+zx:
+  jwt:
+    secret: ${ZX_JWT_SECRET:dev-only-change-me-please-32bytes}
+    ttl-hours: ${ZX_JWT_TTL_HOURS:72}
+  web:
+    exclude-paths: /actuator/**,/error
+  admin:
+    course-url: ${COURSE_SERVICE_URI:http://localhost:8082}
+    coupon-url: ${COUPON_SERVICE_URI:http://localhost:8086}
+    trade-url: ${TRADE_SERVICE_URI:http://localhost:8085}
+    learning-url: ${LEARNING_SERVICE_URI:http://localhost:8084}
+    user-url: ${USER_SERVICE_URI:http://localhost:8081}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{traceId}] %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
